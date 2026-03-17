@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Contenidos · Iterflex</title>
+<style>
+  :root {
+    --navy:#003350;
+    --teal:#009F98;
+    --mint:#A2DBD7;
+    --mint-soft:#EAF8F7;
+    --green:#7CDEA0;
+    --ink:#16303F;
+    --muted:#5E7380;
+    --line:#D7E6EA;
+    --bg:#F7FBFC;
+    --white:#FFFFFF;
+    --shadow:0 18px 40px rgba(0,51,80,.10);
+    --radius:20px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:linear-gradient(180deg, #f7fbfc 0%, #eef7f8 100%); color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+  body { padding:32px; }
+  .wrap { max-width:1400px; margin:0 auto; }
+  .hero {
+    background:linear-gradient(135deg, var(--navy) 0%, #0d5674 60%, var(--teal) 100%);
+    border-radius:28px;
+    color:white;
+    padding:32px 34px 28px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero:before {
+    content:"";
+    position:absolute; inset:auto -120px -120px auto;
+    width:340px; height:340px;
+    background:radial-gradient(circle, rgba(162,219,215,.22) 0%, rgba(162,219,215,0) 65%);
+    pointer-events:none;
+  }
+  .hero-top {
+    display:flex; justify-content:space-between; align-items:flex-start; gap:24px;
+  }
+  .logo { max-width:260px; height:auto; display:block; filter:drop-shadow(0 6px 18px rgba(0,0,0,.15)); }
+  .logo-text { font-size:30px; font-weight:700; letter-spacing:.06em; }
+  .eyebrow {
+    display:inline-block;
+    padding:8px 12px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  h1 {
+    margin:0 0 10px;
+    font-size:42px;
+    line-height:1.05;
+    max-width:760px;
+  }
+  .subtitle {
+    margin:0;
+    max-width:760px;
+    color:rgba(255,255,255,.86);
+    font-size:17px;
+    line-height:1.55;
+  }
+  .stats {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:14px;
+    margin-top:26px;
+  }
+  .stat {
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:18px;
+    padding:16px 18px;
+    backdrop-filter:blur(4px);
+  }
+  .stat .n { font-size:28px; font-weight:700; line-height:1; margin-bottom:6px; }
+  .stat .l { font-size:13px; color:rgba(255,255,255,.82); }
+
+  .section-block { margin-top:26px; }
+  .section-title {
+    font-size:24px; font-weight:700; color:var(--navy);
+    margin:0 0 14px;
+  }
+  .section-note {
+    margin:0 0 18px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  .cards {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:18px;
+  }
+  .day-card {
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:0 10px 24px rgba(0,51,80,.06);
+  }
+  .day-top {
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    align-items:flex-start;
+    margin-bottom:16px;
+  }
+  .day-name {
+    font-size:22px;
+    font-weight:700;
+    color:var(--navy);
+    margin-bottom:4px;
+  }
+  .day-meta {
+    color:var(--muted);
+    font-size:14px;
+  }
+  .keyword {
+    color:var(--teal);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .keyword-value {
+    font-size:20px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .section h4 {
+    margin:0 0 6px;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--navy);
+  }
+  .section p {
+    margin:0 0 12px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .grid-2 {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:84px; padding:10px 12px; border-radius:999px;
+    font-size:12px; font-weight:700; letter-spacing:.04em;
+  }
+  .badge-tofu { background:#EAF6FF; color:#0E5A7C; }
+  .badge-mofu { background:#EEFDF4; color:#1C7A46; }
+  .badge-bofu { background:#FFF3E9; color:#9A5A13; }
+  .badge-mix { background:#F3F0FF; color:#5F42B7; }
+  .pill {
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;
+  }
+  .reel { background:rgba(0,159,152,.12); color:var(--teal); }
+  .carrusel { background:rgba(124,222,160,.18); color:#1E7340; }
+
+  .table-wrap {
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 10px 24px rgba(0,51,80,.06);
+  }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  thead th {
+    background:var(--navy);
+    color:white;
+    text-align:left;
+    padding:14px 14px;
+    position:sticky; top:0;
+  }
+  tbody td {
+    padding:12px 14px;
+    border-bottom:1px solid #edf3f5;
+    vertical-align:top;
+    line-height:1.45;
+  }
+  tbody tr:nth-child(even) { background:#fbfdfd; }
+  tbody tr:hover { background:#f2fbfb; }
+
+  .footer {
+    margin-top:22px;
+    padding:18px 20px;
+    border-radius:18px;
+    background:linear-gradient(90deg, rgba(162,219,215,.20), rgba(0,159,152,.06));
+    border:1px solid rgba(0,159,152,.18);
+    color:var(--ink);
+    line-height:1.55;
+  }
+  .footer strong { color:var(--navy); }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns:1fr; }
+  }
+  @media (max-width: 760px) {
+    body { padding:16px; }
+    .hero { padding:24px 20px; }
+    .hero-top { flex-direction:column; }
+    h1 { font-size:32px; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .grid-2 { grid-template-columns:1fr; }
+    .table-wrap { overflow:auto; }
+    table { min-width:1100px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Calendario editorial · Instagram · Iterflex</div>
+          <h1>Semana de contenidos: humedad bien resuelta</h1>
+          <p class="subtitle">
+            Visual HTML del calendario de contenidos trabajado para Iterflex, con enfoque de autoridad de marca,
+            educación aplicada y transición progresiva a producto.
+          </p>
+        </div>
+        <div><img class="logo" src="data:image/png;base64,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" alt="Iterflex"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="n">7</div><div class="l">Piezas de contenido</div></div>
+        <div class="stat"><div class="n">6</div><div class="l">Reels</div></div>
+        <div class="stat"><div class="n">1</div><div class="l">Carruseles</div></div>
+        <div class="stat"><div class="n">2/2/4</div><div class="l">TOFU · MOFU · BOFU</div></div>
+        <div class="stat"><div class="n">1</div><div class="l">Canal prioritario: Instagram</div></div>
+      </div>
+    </header>
+
+    <section class="section-block">
+      <h2 class="section-title">Vista editorial por día</h2>
+      <p class="section-note">
+        Estructura semanal pensada para abrir con diagnóstico, avanzar hacia solución práctica y cerrar con piezas
+        de orientación más comercial, sin perder el papel de Instagram como portafolio de autoridad.
+      </p>
+      <div class="cards">
+        
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Lunes</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-tofu">TOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">humedad en pared</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Awareness + Autoridad de marca</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Keyword con mayor volumen detectado en Trends; intención informativa dominante.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>¿Por qué aparece humedad en la pared? No siempre es lo que crees.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Guarda este vídeo si tienes este problema.</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>—</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Martes</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-tofu">TOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">humedad por capilaridad</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Engagement + Confianza</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Consulta relacionada en ascenso; usuarios buscan diferenciar causas.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Haz esta prueba para saber si tu humedad es capilaridad.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Comenta qué tipo de humedad crees que tienes.</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>—</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Miércoles</div>
+          <div class="day-meta">Instagram · <span class="pill carrusel">Carrusel</span></div>
+        </div>
+        <div class="badge badge-mofu">MOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">quitar humedad pared</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Educación + Introducción producto</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Alta recurrencia en búsquedas prácticas de solución.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Paso a paso para eliminar humedad correctamente.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Encuentra la solución en iterflex.com</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>Tratamiento eliminamoho</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Jueves</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-mix">MOFU → BOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">quitar manchas humedad</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Venta suave producto tratamiento</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Búsquedas orientadas a acción inmediata.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Limpiar no es lo mismo que tratar la humedad.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Descubre este tratamiento en nuestra web.</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>Tratamiento eliminamoho</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Viernes</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-bofu">BOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">sellar juntas</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Venta contextual sellador</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Transición lógica tras diagnóstico; problemas en juntas generan filtraciones.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Si la humedad vuelve, revisa tus juntas.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Soluciones de sellado disponibles online.</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>Sellador tipo Total Tech</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Sábado</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-bofu">BOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">impermeabilizante exterior</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Venta directa impermeabilizante</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Interés vinculado a filtraciones exteriores y lluvias recientes.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Si el problema viene del exterior, esta es la solución.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Encuentra impermeabilizantes en iterflex.com</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>Impermeabilizante tipo caucho con fibras</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="day-card">
+      <div class="day-top">
+        <div>
+          <div class="day-name">Domingo</div>
+          <div class="day-meta">Instagram · <span class="pill reel">Reel</span></div>
+        </div>
+        <div class="badge badge-bofu">BOFU</div>
+      </div>
+      <div class="keyword">Keyword objetivo</div>
+      <div class="keyword-value">como arreglar pared con humedad</div>
+
+      <div class="section">
+        <h4>Objetivo del contenido</h4>
+        <p>Conversión directa</p>
+      </div>
+
+      <div class="section">
+        <h4>Justificación (Google Trends)</h4>
+        <p>Consulta orientada a solución completa; ideal para cierre de semana.</p>
+      </div>
+
+      <div class="section">
+        <h4>Hook</h4>
+        <p>Según tu problema, esta es la solución correcta.</p>
+      </div>
+
+      <div class="section grid-2">
+        <div>
+          <h4>CTA</h4>
+          <p>Elige tu solución en nuestra web.</p>
+        </div>
+        <div>
+          <h4>Producto asociado</h4>
+          <p>Resumen de las 3 soluciones</p>
+        </div>
+      </div>
+    </article>
+    
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2 class="section-title">Tabla completa del calendario</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Día</th><th>Canal</th><th>Keyword objetivo</th><th>Tipo de contenido</th><th>Objetivo del contenido</th><th>Justificación (Google Trends)</th><th>Hook</th><th>CTA</th><th>Producto asociado</th><th>Fase del Funnel</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lunes</td><td>Instagram</td><td>humedad en pared</td><td>Reel</td><td>Awareness + Autoridad de marca</td><td>Keyword con mayor volumen detectado en Trends; intención informativa dominante.</td><td>¿Por qué aparece humedad en la pared? No siempre es lo que crees.</td><td>Guarda este vídeo si tienes este problema.</td><td>—</td><td>TOFU</td></tr><tr><td>Martes</td><td>Instagram</td><td>humedad por capilaridad</td><td>Reel</td><td>Engagement + Confianza</td><td>Consulta relacionada en ascenso; usuarios buscan diferenciar causas.</td><td>Haz esta prueba para saber si tu humedad es capilaridad.</td><td>Comenta qué tipo de humedad crees que tienes.</td><td>—</td><td>TOFU</td></tr><tr><td>Miércoles</td><td>Instagram</td><td>quitar humedad pared</td><td>Carrusel</td><td>Educación + Introducción producto</td><td>Alta recurrencia en búsquedas prácticas de solución.</td><td>Paso a paso para eliminar humedad correctamente.</td><td>Encuentra la solución en iterflex.com</td><td>Tratamiento eliminamoho</td><td>MOFU</td></tr><tr><td>Jueves</td><td>Instagram</td><td>quitar manchas humedad</td><td>Reel</td><td>Venta suave producto tratamiento</td><td>Búsquedas orientadas a acción inmediata.</td><td>Limpiar no es lo mismo que tratar la humedad.</td><td>Descubre este tratamiento en nuestra web.</td><td>Tratamiento eliminamoho</td><td>MOFU → BOFU</td></tr><tr><td>Viernes</td><td>Instagram</td><td>sellar juntas</td><td>Reel</td><td>Venta contextual sellador</td><td>Transición lógica tras diagnóstico; problemas en juntas generan filtraciones.</td><td>Si la humedad vuelve, revisa tus juntas.</td><td>Soluciones de sellado disponibles online.</td><td>Sellador tipo Total Tech</td><td>BOFU</td></tr><tr><td>Sábado</td><td>Instagram</td><td>impermeabilizante exterior</td><td>Reel</td><td>Venta directa impermeabilizante</td><td>Interés vinculado a filtraciones exteriores y lluvias recientes.</td><td>Si el problema viene del exterior, esta es la solución.</td><td>Encuentra impermeabilizantes en iterflex.com</td><td>Impermeabilizante tipo caucho con fibras</td><td>BOFU</td></tr><tr><td>Domingo</td><td>Instagram</td><td>como arreglar pared con humedad</td><td>Reel</td><td>Conversión directa</td><td>Consulta orientada a solución completa; ideal para cierre de semana.</td><td>Según tu problema, esta es la solución correcta.</td><td>Elige tu solución en nuestra web.</td><td>Resumen de las 3 soluciones</td><td>BOFU</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <strong>Lectura estratégica:</strong> el calendario se apoya en una progresión clara:
+      diagnóstico del problema → comprensión de la causa → solución correcta → producto adecuado.
+      Visualmente se ha adaptado a la identidad de Iterflex con una base cromática azul petróleo, turquesa y menta.
+    </div>
+  </div>
+</body>
+</html>
